@@ -1,0 +1,38 @@
+---
+description: ThingsBoard Java/Spring Maven module and backend conventions
+globs: **/*.java
+alwaysApply: false
+---
+
+# Java / Spring Module Conventions
+
+ThingsBoard is a multi-module Maven reactor (`pom.xml` at repo root). Respect module boundaries:
+
+| Module | Purpose |
+|--------|---------|
+| `common/*` | Shared data models (`common/data`), APIs, transport, queue, util — no Spring web layer |
+| `dao` | Persistence services (`*ServiceImpl` in `org.thingsboard.server.dao.*`) |
+| `application` | Spring Boot app: REST controllers, security, orchestration services |
+| `rule-engine/*` | Rule chain nodes and API |
+| `transport/*` | Device protocol transports (MQTT, HTTP, CoAP, LwM2M, SNMP) |
+| `msa/*` | Microservice packaging and Docker images |
+
+## Package layout (`application`)
+
+- `org.thingsboard.server.controller` — REST endpoints (`@RestController`, extend `BaseController`)
+- `org.thingsboard.server.service.*` — business logic; entity services under `service/entitiy/`
+- `org.thingsboard.server.config` — Spring configuration
+- Domain types live in `org.thingsboard.server.common.data` (from `common/data`), not in `application`
+
+## Patterns to follow
+
+- Use `@RequiredArgsConstructor` for injection; annotate with `@PreAuthorize` and `@TbCoreComponent` where existing controllers do
+- Throw `ThingsboardException` with `ThingsboardErrorCode`; do not swallow errors
+- Controllers delegate to services/DAO — keep HTTP mapping thin
+- Add the standard Apache 2.0 license header to new Java files
+- Place new REST APIs in `application`; add DAO interfaces/implementations in `dao`; shared DTOs/enums in `common/data`
+
+## Build
+
+- Java 25, Spring Boot — run module builds from root: `mvn clean install -DskipTests`
+- Avoid circular dependencies across Maven modules; depend downward (application → dao → common)
