@@ -1,0 +1,36 @@
+# CODEOWNERS — replace @your-org/* placeholders with real GitHub teams.
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owners for unmatched paths
+* @your-org/platform-team
+
+# Core server
+/application/ @your-org/backend-team
+
+# Shared libraries and data layer
+/common/ @your-org/backend-team
+/dao/ @your-org/backend-team
+/edqs/ @your-org/backend-team
+/netty-mqtt/ @your-org/backend-team
+
+# Rule engine
+/rule-engine/ @your-org/rule-engine-team
+
+# Device transports
+/transport/ @your-org/transport-team
+
+# Frontend (Angular UI)
+/ui-ngx/ @your-org/ui-team
+
+# Microservices, packaging, and deployment
+/msa/ @your-org/devops-team
+/docker/ @your-org/devops-team
+/monitoring/ @your-org/devops-team
+
+# Client SDK, tooling, and build
+/rest-client/ @your-org/backend-team
+/tools/ @your-org/platform-team
+/pom.xml @your-org/platform-team
+
+# Repository configuration and CI
+/.github/ @your-org/platform-team
