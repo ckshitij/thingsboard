@@ -1,0 +1,28 @@
+# Build artifacts
+target/
+**/target/
+build/
+**/build/
+dist/
+**/dist/
+out-tsc/
+*.class
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Secrets
+**/.env
+**/.env.*
+*.pem
+*.key
+credentials.json
+
+# Heavy / generated dirs
+.cache/
+**/.gradle/
+**/bazel-out/
+.angular/cache/
+coverage/
+*.log
