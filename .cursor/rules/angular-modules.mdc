@@ -1,0 +1,54 @@
+---
+description: ThingsBoard Angular (ui-ngx) module and page conventions
+globs: ui-ngx/**/*
+alwaysApply: false
+---
+
+# Angular Module Conventions
+
+Frontend lives in `ui-ngx/` (Angular 20, Angular Material, prefix `tb`). See `ui-ngx/structure.md` for route-to-source mapping.
+
+## Path aliases (use these imports)
+
+| Alias | Path |
+|-------|------|
+| `@app/*` | `src/app/*` |
+| `@core/*` | `src/app/core/*` |
+| `@shared/*` | `src/app/shared/*` |
+| `@modules/*` | `src/app/modules/*` |
+| `@home/*` | `src/app/modules/home/*` |
+| `@env/*` | `src/environments/*` |
+
+## Directory layout
+
+```
+src/app/
+├── core/http/          # HTTP services (one per entity)
+├── modules/home/
+│   ├── components/     # Reusable home components (entity table, details)
+│   └── pages/<feature>/  # One folder per page/feature
+└── shared/             # Shared components, models, pipes
+```
+
+## Adding a new entity page
+
+Create under `src/app/modules/home/pages/<feature>/`:
+
+- `<feature>.module.ts` — declares components; imports `SharedModule`, `HomeComponentsModule`, routing module
+- `<feature>-routing.module.ts` — lazy-loaded routes
+- `<feature>.component.ts` — extend `EntityComponent<T>` or `ContactBasedComponent<T>` for entity forms
+- `<feature>s-table-config.resolver.ts` — table config resolver for list views
+
+Register the lazy route in `home-routing.module.ts`. Use selector prefix `tb-` (e.g. `tb-tenant`).
+
+## Component patterns
+
+- Prefer NgModule-based (non-standalone) components matching existing pages
+- Entity forms: implement `buildForm`, `updateForm`, `updateFormState` on `EntityComponent` subclasses
+- Use `@ngrx/store` (`AppState`) and `TranslateService` for notifications and i18n
+- HTTP calls belong in `@core/http/*` services, not in components
+- Use reactive forms (`UntypedFormGroup`); Material + `translate` pipe for labels
+
+## Frontend build
+
+From `ui-ngx/`: `yarn install` then `yarn build` or `yarn start`
