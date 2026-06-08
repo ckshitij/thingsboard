@@ -1,0 +1,65 @@
+#
+# Copyright © 2016-2026 The Thingsboard Authors
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+name: OpenAPI spec
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    paths:
+      - 'application/**'
+      - 'common/**'
+      - 'rule-engine/**'
+      - 'pom.xml'
+      - '**/pom.xml'
+      - '.github/workflows/openapi-spec.yml'
+
+jobs:
+  generate-validate-openapi:
+    name: Generate and validate OpenAPI spec
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'corretto'
+          java-version: '25'
+          cache: 'maven'
+
+      - name: Generate OpenAPI spec
+        run: mvn -B -pl application -am verify -Popenapi-spec -DskipTests -Dpkg.skip=true
+
+      - name: Validate OpenAPI spec
+        run: |
+          test -s application/target/openapi.json
+          python3 -c "
+          import json, sys
+          with open('application/target/openapi.json') as f:
+              spec = json.load(f)
+          openapi_version = spec.get('openapi', '')
+          if not openapi_version.startswith('3.'):
+              sys.exit(f'Expected OpenAPI 3.x, got {openapi_version!r}')
+          if not spec.get('paths'):
+              sys.exit('OpenAPI spec must define at least one path')
+          if 'info' not in spec:
+              sys.exit('OpenAPI spec must define info')
+          print(f'OpenAPI {openapi_version} valid: {spec[\"info\"].get(\"title\")} {spec[\"info\"].get(\"version\")}')
+          "
