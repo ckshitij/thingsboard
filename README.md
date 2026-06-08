@@ -12,6 +12,46 @@
 
 </div>
 
+## Build, test, and run from source
+
+This is a multi-module Maven project (Java 25, Spring Boot). From the repository root:
+
+### Prerequisites
+
+- JDK 25
+- Apache Maven 3.6+
+- PostgreSQL running locally (defaults in `application/src/main/resources/thingsboard.yml`: `jdbc:postgresql://localhost:5432/thingsboard`, user/password `postgres`)
+
+### Build
+
+```bash
+mvn clean install
+```
+
+### Test
+
+```bash
+mvn test
+```
+
+### Run locally
+
+After building, start the server application module:
+
+```bash
+mvn spring-boot:run -pl application
+```
+
+Alternatively, run the Spring Boot executable JAR produced by the build:
+
+```bash
+java -jar application/target/thingsboard-*-boot.jar
+```
+
+The UI and REST API are served on [http://localhost:8080](http://localhost:8080) by default (`HTTP_BIND_PORT` in `thingsboard.yml`).
+
+For Docker-based deployment, see [docker/README.md](./docker/README.md).
+
 ## 🚀 Installation options
 
 Install ThingsBoard [on-premises](https://thingsboard.io/docs/user-guide/install/installation-options/?ceInstallType=onPremise) or use [ThingsBoard Cloud](https://thingsboard.io/installations/).
